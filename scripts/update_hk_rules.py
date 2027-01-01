@@ -27,6 +27,9 @@ ROOT = Path(__file__).resolve().parents[1]
 RULES_PATH = ROOT / "rules" / "hk_rules.json"
 SNAPSHOT_PATH = ROOT / "rules" / "hkma_alerts_snapshot.json"
 ALERTS_PATH = ROOT / "rules" / "scam_alerts.json"
+SENDERS_PATH = ROOT / "rules" / "sms_senders.json"
+OFCA_REGISTRY_URL = "https://www.ofca.gov.hk/filemanager/ofca/en/content_1684/Registry_byID.pdf"
+CURATED_SENDERS = ["#ADCC18222", "#PayMe", "#HKPF", "#GovHK", "#18222"]
 
 HKMA_URLS = [
     "https://api.hkma.gov.hk/public/scam-alert?lang=tc&pagesize=50",
@@ -195,6 +198,58 @@ def write_scam_alerts() -> None:
             ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"scam_alerts.json: {len(alerts)} cards")
 
+def write_sms_senders() -> None:
+    """Best-effort: OFCA SMS Sender Registry ('#' sender names).
+
+    Registry_byID.pdf lists registered sender IDs. Parse with pypdf if
+    available, else pdftotext. On any failure keep the existing file.
+    Never shrink below the existing list (registry PDF may lag).
+    """
+    try:
+        req = urllib.request.Request(OFCA_REGISTRY_URL, headers={"User-Agent": "peini-di-rules-bot"})
+        pdf = urllib.request.urlopen(req, timeout=30).read()
+        text = ""
+        try:
+            import io
+            from pypdf import PdfReader
+            text = "\n".join((pg.extract_text() or "") for pg in PdfReader(io.BytesIO(pdf)).pages)
+        except Exception:
+            import subprocess, tempfile, os
+            with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as f:
+                f.write(pdf); tmp = f.name
+            try:
+                text = subprocess.run(["pdftotext", "-layout", tmp, "-"],
+                                      capture_output=True, text=True, timeout=60).stdout
+            finally:
+                os.unlink(tmp)
+        found = {}
+        for line in text.splitlines():
+            m = re.match(r"^\s*(#[^\s].*?)\s{2,}\S", line)
+            if m:
+                v = m.group(1).strip()
+                found.setdefault(v.lower(), v)
+        if len(found) < 100:
+            print(f"sms_senders: only {len(found)} parsed, keeping existing")
+            return
+        # merge with existing + curated so list never shrinks
+        if SENDERS_PATH.exists():
+            try:
+                for v in json.loads(SENDERS_PATH.read_text(encoding="utf-8")).get("senders", []):
+                    found.setdefault(v.lower(), v)
+            except Exception:
+                pass
+        for v in CURATED_SENDERS:
+            found.setdefault(v.lower(), v)
+        senders = sorted(found.values(), key=str.lower)
+        SENDERS_PATH.write_text(json.dumps(
+            {"updated_at": str(date.today()),
+             "source": "OFCA SMS Sender Registry (Registry_byID.pdf) + curated additions",
+             "senders": senders}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(f"sms_senders.json: {len(senders)} registered senders")
+    except Exception as e:
+        print(f"sms_senders update skipped: {e}")
+
+
 def main() -> int:
     if not RULES_PATH.exists():
         print(f"missing {RULES_PATH}", file=sys.stderr)
@@ -249,6 +304,7 @@ def main() -> int:
         print("no keyword changes")
 
     write_scam_alerts()
+    write_sms_senders()
     RULES_PATH.write_text(
         json.dumps(rules, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
