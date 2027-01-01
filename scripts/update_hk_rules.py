@@ -143,6 +143,15 @@ def write_scam_alerts() -> None:
             dd, mm, yyyy = d.split("/")
             return f"{yyyy}-{mm}-{dd}"
         return d
+    # Preserve existing ja/ko translations (HKMA API has no ja/ko)
+    prev_by_id, prev_by_title = {}, {}
+    if ALERTS_PATH.exists():
+        try:
+            for a in json.loads(ALERTS_PATH.read_text(encoding="utf-8")).get("alerts", []):
+                prev_by_id[a.get("id")] = a
+                prev_by_title[a.get("title_zh")] = a
+        except Exception:
+            pass
     en_by_date = {}
     for r in by_lang["en"]:
         en_by_date.setdefault(norm_date(r.get("date")), []).append(r)
@@ -157,8 +166,10 @@ def write_scam_alerts() -> None:
             if cand.get("title") and cand["title"] not in GENERIC_TITLES:
                 en_title = cand["title"].strip()
                 break
+        card_id = f"hkma-{r.get('date','')}-{len(alerts)+1}"
+        prev = prev_by_id.get(card_id) or prev_by_title.get(title) or {}
         alerts.append({
-            "id": f"hkma-{r.get('date','')}-{len(alerts)+1}",
+            "id": card_id,
             "date": (r.get("date") or "")[:7],
             "title_zh": title,
             "title_en": en_title,
@@ -166,6 +177,14 @@ def write_scam_alerts() -> None:
             "summary_en": f"HKMA scam alert issued {r.get('date','')}. Details: {r.get('link','')}",
             "tips_zh": "唔好撳可疑連結，唔好俾驗證碼。有懷疑打 18222 或問屋企人。",
             "tips_en": "Do not tap suspicious links or share verification codes. Call 18222 or ask family.",
+            # ja/ko: preserved translation if same card, else English title
+            # fallback + localized template summary/tips
+            "title_ja": prev.get("title_ja") or en_title,
+            "title_ko": prev.get("title_ko") or en_title,
+            "summary_ja": prev.get("summary_ja") or f"香港金融管理局（HKMA）が{r.get('date','')}に詐欺注意情報を発表しました。詳しくは：{r.get('link','')}",
+            "summary_ko": prev.get("summary_ko") or f"홍콩금융관리국(HKMA)이 {r.get('date','')}에 사기 경보를 발표했습니다. 자세한 내용: {r.get('link','')}",
+            "tips_ja": prev.get("tips_ja") or "怪しいリンクをタップしたり、認証コードを教えたりしないでください。不安なときは18222に電話するか、家族に聞いてください。",
+            "tips_ko": prev.get("tips_ko") or "의심스러운 링크를 누르거나 인증 코드를 알려주지 마세요. 의심되면 18222로 전화하거나 가족에게 물어보세요.",
         })
         if len(alerts) >= 5:
             break
