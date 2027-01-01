@@ -28,6 +28,16 @@ RULES_PATH = ROOT / "rules" / "hk_rules.json"
 SNAPSHOT_PATH = ROOT / "rules" / "hkma_alerts_snapshot.json"
 ALERTS_PATH = ROOT / "rules" / "scam_alerts.json"
 SENDERS_PATH = ROOT / "rules" / "sms_senders.json"
+PHISHING_PATH = ROOT / "rules" / "phishing_hosts.json"
+OPENPHISH_URL = "https://openphish.com/feed.txt"
+# Never list official domains as phishing hosts
+OFFICIAL_DOMAINS = [
+    "hsbc.com.hk", "hsbc.com", "hangseng.com", "bochk.com", "boc.cn", "sc.com",
+    "dbs.com.hk", "dbs.com", "citibank.com.hk", "citi.com", "payme.hsbc.com.hk",
+    "octopus.com.hk", "sf-express.com", "hongkongpost.hk", "gov.hk", "hkma.gov.hk",
+    "hkicl.com.hk", "fps.hkicl.com.hk", "bea.com.hk", "bankcomm.com.hk", "ccb.com",
+    "icbc.com.hk", "ocbc.com.hk", "za.group", "mox.com", "livi.com.hk", "airstarbank.com",
+]
 OFCA_REGISTRY_URL = "https://www.ofca.gov.hk/filemanager/ofca/en/content_1684/Registry_byID.pdf"
 CURATED_SENDERS = ["#ADCC18222", "#PayMe", "#HKPF", "#GovHK", "#18222"]
 
@@ -250,6 +260,40 @@ def write_sms_senders() -> None:
         print(f"sms_senders update skipped: {e}")
 
 
+def write_phishing_hosts() -> None:
+    """Best-effort: OpenPhish community feed (free, one phishing URL/line).
+
+    Extract hostnames only, dedupe, exclude official domains. The app
+    matches hosts offline; no message URLs are ever uploaded.
+    On failure or too few hosts, keep the existing file.
+    """
+    try:
+        from urllib.parse import urlparse
+        req = urllib.request.Request(OPENPHISH_URL, headers={"User-Agent": "peini-di-rules-bot"})
+        text = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+        hosts = set()
+        for line in text.splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            host = (urlparse(line).hostname or "").lower().strip(".")
+            if not host or "." not in host:
+                continue
+            if any(host == d or host.endswith("." + d) for d in OFFICIAL_DOMAINS):
+                continue
+            hosts.add(host)
+        if len(hosts) < 50:
+            print(f"phishing_hosts: only {len(hosts)} parsed, keeping existing")
+            return
+        PHISHING_PATH.write_text(json.dumps(
+            {"updated_at": str(date.today()),
+             "source": "OpenPhish community feed",
+             "hosts": sorted(hosts)}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(f"phishing_hosts.json: {len(hosts)} phishing hosts")
+    except Exception as e:
+        print(f"phishing_hosts update skipped: {e}")
+
+
 def main() -> int:
     if not RULES_PATH.exists():
         print(f"missing {RULES_PATH}", file=sys.stderr)
@@ -305,6 +349,7 @@ def main() -> int:
 
     write_scam_alerts()
     write_sms_senders()
+    write_phishing_hosts()
     RULES_PATH.write_text(
         json.dumps(rules, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
