@@ -30,6 +30,17 @@ ALERTS_PATH = ROOT / "rules" / "scam_alerts.json"
 SENDERS_PATH = ROOT / "rules" / "sms_senders.json"
 PHISHING_PATH = ROOT / "rules" / "phishing_hosts.json"
 OPENPHISH_URL = "https://openphish.com/feed.txt"
+PHISHING_DB_URL = "https://phish.co.za/latest/phishing-domains-ACTIVE.txt"
+CERT_PL_URL = "https://hole.cert.pl/domains/domains.txt"
+# Shared-platform suffixes: exclude the bare suffix host only (it would
+# false-positive everything); specific listed subdomains are kept.
+SHARED_PLATFORM_HOSTS = {
+    "github.io", "sites.google.com", "blogspot.com", "wordpress.com",
+    "r2.dev", "workers.dev", "pages.dev", "netlify.app", "vercel.app",
+    "herokuapp.com", "firebaseapp.com", "web.app", "azurewebsites.net",
+    "s3.amazonaws.com", "googleusercontent.com",
+}
+PHISHING_HOST_CAP = 150_000
 # Never list official domains as phishing hosts
 OFFICIAL_DOMAINS = [
     "hsbc.com.hk", "hsbc.com", "hangseng.com", "bochk.com", "boc.cn", "sc.com",
@@ -260,38 +271,80 @@ def write_sms_senders() -> None:
         print(f"sms_senders update skipped: {e}")
 
 
-def write_phishing_hosts() -> None:
-    """Best-effort: OpenPhish community feed (free, one phishing URL/line).
+def _fetch_hosts(url: str, is_url_list: bool) -> set:
+    from urllib.parse import urlparse
+    req = urllib.request.Request(url, headers={"User-Agent": "peini-di-rules-bot"})
+    text = urllib.request.urlopen(req, timeout=120).read().decode("utf-8", "ignore")
+    hosts = set()
+    for line in text.splitlines():
+        line = line.strip().lower()
+        if not line or line.startswith("#"):
+            continue
+        host = (urlparse(line).hostname or "") if is_url_list else line.split("/")[0].split(":")[0]
+        host = host.strip(".")
+        if not host or "." not in host or " " in host:
+            continue
+        if host in SHARED_PLATFORM_HOSTS:
+            continue
+        if any(host == d or host.endswith("." + d) for d in OFFICIAL_DOMAINS):
+            continue
+        hosts.add(host)
+    return hosts
 
-    Extract hostnames only, dedupe, exclude official domains. The app
-    matches hosts offline; no message URLs are ever uploaded.
-    On failure or too few hosts, keep the existing file.
+
+def write_phishing_hosts() -> None:
+    """Best-effort merge of three free phishing host feeds.
+
+    OpenPhish (URLs), CERT Polska warning list (domains) and
+    Phishing.Database ACTIVE domains. Each source is fetched
+    independently; one failing keeps the others. Merged list is
+    capped (OpenPhish + CERT.pl first, then Phishing.Database
+    hosts most relevant to HK users) so the app download stays
+    small. The app matches hosts offline; no message URLs are
+    ever uploaded. On total failure / too few hosts, keep old file.
     """
-    try:
-        from urllib.parse import urlparse
-        req = urllib.request.Request(OPENPHISH_URL, headers={"User-Agent": "peini-di-rules-bot"})
-        text = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
-        hosts = set()
-        for line in text.splitlines():
-            line = line.strip()
-            if not line:
-                continue
-            host = (urlparse(line).hostname or "").lower().strip(".")
-            if not host or "." not in host:
-                continue
-            if any(host == d or host.endswith("." + d) for d in OFFICIAL_DOMAINS):
-                continue
-            hosts.add(host)
-        if len(hosts) < 50:
-            print(f"phishing_hosts: only {len(hosts)} parsed, keeping existing")
-            return
-        PHISHING_PATH.write_text(json.dumps(
-            {"updated_at": str(date.today()),
-             "source": "OpenPhish community feed",
-             "hosts": sorted(hosts)}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        print(f"phishing_hosts.json: {len(hosts)} phishing hosts")
-    except Exception as e:
-        print(f"phishing_hosts update skipped: {e}")
+    import hashlib
+    per_source = {}
+    for name, url, is_url in [
+        ("OpenPhish", OPENPHISH_URL, True),
+        ("CERT Polska", CERT_PL_URL, False),
+        ("Phishing.Database", PHISHING_DB_URL, False),
+    ]:
+        try:
+            per_source[name] = _fetch_hosts(url, is_url)
+            print(f"phishing_hosts: {name} {len(per_source[name])} hosts")
+        except Exception as e:
+            per_source[name] = set()
+            print(f"phishing_hosts: {name} fetch failed: {e}")
+    priority = per_source["OpenPhish"] | per_source["CERT Polska"]
+    rest = per_source["Phishing.Database"] - priority
+    if len(priority) + len(rest) < 50:
+        print("phishing_hosts: too few hosts total, keeping existing")
+        return
+    if len(priority) > PHISHING_HOST_CAP:
+        # Deterministic broad sample if priority sources alone overflow
+        priority = set(sorted(priority, key=lambda h: hashlib.sha256(h.encode()).hexdigest())[:PHISHING_HOST_CAP])
+        rest = set()
+    room = PHISHING_HOST_CAP - len(priority)
+    if len(rest) > room:
+        relevant_re = re.compile(
+            r"(hk|hongkong|hsbc|hangseng|hase|bochk|payme|octopus|sf-express|"
+            r"hkpost|bank|login|secure|verify|account|wallet|binance|paypal|"
+            r"apple|microsoft|google|amazon|netflix|facebook|instagram|"
+            r"whatsapp|telegram)")
+        relevant = sorted((h for h in rest if relevant_re.search(h)),
+                          key=lambda h: hashlib.sha256(h.encode()).hexdigest())
+        others = sorted((h for h in rest if not relevant_re.search(h)),
+                        key=lambda h: hashlib.sha256(h.encode()).hexdigest())
+        rest = set((relevant + others)[:room])
+        print(f"phishing_hosts: capped Phishing.Database fill to {len(rest)}")
+    hosts = priority | rest
+    PHISHING_PATH.write_text(json.dumps(
+        {"updated_at": str(date.today()),
+         "source": "OpenPhish community feed + CERT Polska warning list + Phishing.Database (ACTIVE)",
+         "hosts": sorted(hosts)}, ensure_ascii=False, separators=(",", ":")) + "\n",
+        encoding="utf-8")
+    print(f"phishing_hosts.json: {len(hosts)} phishing hosts")
 
 
 def main() -> int:
