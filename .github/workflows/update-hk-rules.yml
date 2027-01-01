@@ -22,13 +22,15 @@ jobs:
           python-version: "3.12"
 
       - name: Fetch HKMA alerts and merge rules
-        run: python scripts/update_hk_rules.py
+        run: |
+          pip install pypdf
+          python scripts/update_hk_rules.py
 
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add rules/hk_rules.json rules/hkma_alerts_snapshot.json rules/scam_alerts.json
+          git add rules/hk_rules.json rules/hkma_alerts_snapshot.json rules/scam_alerts.json rules/sms_senders.json
           if git diff --staged --quiet; then
             echo "No changes to commit"
           else
