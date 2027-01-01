@@ -26,6 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RULES_PATH = ROOT / "rules" / "hk_rules.json"
 SNAPSHOT_PATH = ROOT / "rules" / "hkma_alerts_snapshot.json"
+ALERTS_PATH = ROOT / "rules" / "scam_alerts.json"
 
 HKMA_URLS = [
     "https://api.hkma.gov.hk/public/scam-alert?lang=tc&pagesize=50",
@@ -123,6 +124,58 @@ def find_category(rules: dict, cat_id: str) -> dict | None:
     return None
 
 
+GENERIC_TITLES = {"與銀行有關的騙案通知", "Scam alert related to banks"}
+
+def write_scam_alerts() -> None:
+    """Generate rules/scam_alerts.json (home-screen cards) from HKMA."""
+    by_lang = {}
+    for lang in ("tc", "en"):
+        try:
+            data = http_get_json(
+                f"https://api.hkma.gov.hk/public/scam-alert?lang={lang}&pagesize=50")
+            by_lang[lang] = data.get("result", {}).get("records", [])
+        except Exception as e:
+            print(f"warn: alerts fetch failed {lang}: {e}", file=sys.stderr)
+            by_lang[lang] = []
+    def norm_date(d):
+        d = (d or "").strip()
+        if "/" in d:  # en API uses dd/mm/yyyy, tc uses yyyy-mm-dd
+            dd, mm, yyyy = d.split("/")
+            return f"{yyyy}-{mm}-{dd}"
+        return d
+    en_by_date = {}
+    for r in by_lang["en"]:
+        en_by_date.setdefault(norm_date(r.get("date")), []).append(r)
+    alerts, seen_titles = [], set()
+    for r in by_lang["tc"]:
+        title = (r.get("title") or "").strip()
+        if not title or title in GENERIC_TITLES or title in seen_titles:
+            continue
+        seen_titles.add(title)
+        en_title = title
+        for cand in en_by_date.get(r.get("date"), []):
+            if cand.get("title") and cand["title"] not in GENERIC_TITLES:
+                en_title = cand["title"].strip()
+                break
+        alerts.append({
+            "id": f"hkma-{r.get('date','')}-{len(alerts)+1}",
+            "date": (r.get("date") or "")[:7],
+            "title_zh": title,
+            "title_en": en_title,
+            "summary_zh": f"金管局 {r.get('date','')} 發出騙案通知。詳情：{r.get('link','')}",
+            "summary_en": f"HKMA scam alert issued {r.get('date','')}. Details: {r.get('link','')}",
+            "tips_zh": "唔好撳可疑連結，唔好俾驗證碼。有懷疑打 18222 或問屋企人。",
+            "tips_en": "Do not tap suspicious links or share verification codes. Call 18222 or ask family.",
+        })
+        if len(alerts) >= 5:
+            break
+    if alerts:
+        ALERTS_PATH.write_text(json.dumps(
+            {"version": 1, "updated_at": str(date.today()),
+             "source": "HKMA scam-alert API", "alerts": alerts},
+            ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"scam_alerts.json: {len(alerts)} cards")
+
 def main() -> int:
     if not RULES_PATH.exists():
         print(f"missing {RULES_PATH}", file=sys.stderr)
@@ -176,6 +229,7 @@ def main() -> int:
     else:
         print("no keyword changes")
 
+    write_scam_alerts()
     RULES_PATH.write_text(
         json.dumps(rules, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
