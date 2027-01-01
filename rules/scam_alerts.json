@@ -1,56 +1,57 @@
 {
   "version": 1,
   "updated_at": "2027-01-01",
+  "source": "HKMA scam-alert API",
   "alerts": [
     {
-      "id": "1",
+      "id": "hkma-2026-12-23-1",
       "date": "2026-12",
-      "title_zh": "假冒滙豐 / 銀行凍結戶口",
-      "title_en": "Fake bank / account freeze",
-      "summary_zh": "短訊聲稱帳戶異常，要求立即點擊連結驗證，否則凍結。",
-      "summary_en": "SMS claims account issues and urges you to tap a link or the account will be frozen.",
-      "tips_zh": "銀行唔會用短訊叫你撳連結。收到請打銀行官方熱線確認。",
-      "tips_en": "Banks do not ask you to tap links in SMS. Call the official bank hotline to verify."
+      "title_zh": "香港銀行同業結算有限公司提醒公眾慎防偽冒網站",
+      "title_en": "HKICL alerts public of fraudulent website",
+      "summary_zh": "金管局 2026-12-23 發出騙案通知。詳情：https://www.hkma.gov.hk/chi/news-and-media/scam-alert/2026/12/20261223-4/",
+      "summary_en": "HKMA scam alert issued 2026-12-23. Details: https://www.hkma.gov.hk/chi/news-and-media/scam-alert/2026/12/20261223-4/",
+      "tips_zh": "唔好撳可疑連結，唔好俾驗證碼。有懷疑打 18222 或問屋企人。",
+      "tips_en": "Do not tap suspicious links or share verification codes. Call 18222 or ask family."
     },
     {
-      "id": "2",
-      "date": "2026-12",
-      "title_zh": "轉數快 / 假冒親友借錢",
-      "title_en": "FPS / fake family borrowing money",
-      "summary_zh": "有人用 WhatsApp 冒認家人或朋友，聲稱急用錢，要求轉數快。",
-      "summary_en": "Someone on WhatsApp pretends to be family or a friend and asks for an urgent transfer.",
-      "tips_zh": "先用電話打返通訊錄入面嘅號碼確認，同埋問暗號。",
-      "tips_en": "Call the number saved in your contacts and use your secret phrase."
-    },
-    {
-      "id": "3",
+      "id": "hkma-2026-11-11-2",
       "date": "2026-11",
-      "title_zh": "假冒順豐 / 速遞清關",
-      "title_en": "Fake courier / customs fee",
-      "summary_zh": "聲稱包裹清關失敗或要補交關稅，附上短網址。",
-      "summary_en": "Claims a parcel failed customs or needs a fee, with a short link.",
-      "tips_zh": "去官方 App 或網站查件，唔好撳短訊入面嘅連結。",
-      "tips_en": "Check the parcel in the official app or website. Do not tap SMS links."
+      "title_zh": "提防偽冒「智安存」的欺詐事件",
+      "title_en": "Beware of scam posing as Money Safe",
+      "summary_zh": "金管局 2026-11-11 發出騙案通知。詳情：https://www.hkma.gov.hk/chi/news-and-media/scam-alert/2026/11/20261111-3/",
+      "summary_en": "HKMA scam alert issued 2026-11-11. Details: https://www.hkma.gov.hk/chi/news-and-media/scam-alert/2026/11/20261111-3/",
+      "tips_zh": "唔好撳可疑連結，唔好俾驗證碼。有懷疑打 18222 或問屋企人。",
+      "tips_en": "Do not tap suspicious links or share verification codes. Call 18222 or ask family."
     },
     {
-      "id": "4",
+      "id": "hkma-2026-11-02-3",
       "date": "2026-11",
-      "title_zh": "假冒入境處 / 政府部門",
-      "title_en": "Fake immigration / government",
-      "summary_zh": "聲稱簽證、證件有問題，要求即時處理或轉帳。",
-      "summary_en": "Claims visa or ID problems and asks for urgent action or a transfer.",
-      "tips_zh": "政府部門唔會用 WhatsApp 要求轉帳。可打 18222 查詢。",
-      "tips_en": "Government departments do not ask for transfers on WhatsApp. Call 18222."
+      "title_zh": "網站通知 – 有關八達通卡有限公司的網站",
+      "title_en": "Website Alert �V fraudulent websites related to Octopus Cards Limited",
+      "summary_zh": "金管局 2026-11-02 發出騙案通知。詳情：https://www.hkma.gov.hk/chi/news-and-media/scam-alert/2026/11/20261102-4/",
+      "summary_en": "HKMA scam alert issued 2026-11-02. Details: https://www.hkma.gov.hk/chi/news-and-media/scam-alert/2026/11/20261102-4/",
+      "tips_zh": "唔好撳可疑連結，唔好俾驗證碼。有懷疑打 18222 或問屋企人。",
+      "tips_en": "Do not tap suspicious links or share verification codes. Call 18222 or ask family."
     },
     {
-      "id": "5",
+      "id": "hkma-2026-10-30-4",
       "date": "2026-10",
-      "title_zh": "投資騙案 / 高回報群組",
-      "title_en": "Investment scam / high-return groups",
-      "summary_zh": "透過社交平台邀請加入投資群組，聲稱穩賺。",
-      "summary_en": "Social invites to investment groups promising guaranteed returns.",
-      "tips_zh": "高回報承諾多數係騙案。涉及金錢先同屋企人商量。",
-      "tips_en": "Guaranteed high returns are usually scams. Talk to family before sending money."
+      "title_zh": "短訊通知 – 有關PayPal Hong Kong Limited的「網絡釣魚」短訊",
+      "title_en": "HKICL alerts public of fraudulent websites",
+      "summary_zh": "金管局 2026-10-30 發出騙案通知。詳情：https://www.hkma.gov.hk/chi/news-and-media/scam-alert/2026/10/20261030-3/",
+      "summary_en": "HKMA scam alert issued 2026-10-30. Details: https://www.hkma.gov.hk/chi/news-and-media/scam-alert/2026/10/20261030-3/",
+      "tips_zh": "唔好撳可疑連結，唔好俾驗證碼。有懷疑打 18222 或問屋企人。",
+      "tips_en": "Do not tap suspicious links or share verification codes. Call 18222 or ask family."
+    },
+    {
+      "id": "hkma-2026-10-26-5",
+      "date": "2026-10",
+      "title_zh": "偽冒與金管局數碼港元相關的借貸項目",
+      "title_en": "Fraudulent loan scheme purported to be related to HKMA��s e-HKD",
+      "summary_zh": "金管局 2026-10-26 發出騙案通知。詳情：https://www.hkma.gov.hk/chi/news-and-media/scam-alert/2026/10/20261026-5/",
+      "summary_en": "HKMA scam alert issued 2026-10-26. Details: https://www.hkma.gov.hk/chi/news-and-media/scam-alert/2026/10/20261026-5/",
+      "tips_zh": "唔好撳可疑連結，唔好俾驗證碼。有懷疑打 18222 或問屋企人。",
+      "tips_en": "Do not tap suspicious links or share verification codes. Call 18222 or ask family."
     }
   ]
 }
