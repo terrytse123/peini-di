@@ -2,8 +2,8 @@ name: Update HK rules
 
 on:
   schedule:
-    # Every Monday 03:00 UTC ≈ 11:00 HKT
-    - cron: "0 3 * * 1"
+    # Every day 03:00 UTC ≈ 11:00 HKT
+    - cron: "0 3 * * *"
   workflow_dispatch: # manual run from GitHub Actions tab
 
 permissions:
