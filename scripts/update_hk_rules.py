@@ -32,6 +32,9 @@ PHISHING_PATH = ROOT / "rules" / "phishing_hosts.json"
 OPENPHISH_URL = "https://openphish.com/feed.txt"
 PHISHING_DB_URL = "https://phish.co.za/latest/phishing-domains-ACTIVE.txt"
 CERT_PL_URL = "https://hole.cert.pl/domains/domains.txt"
+BLOCKLIST_SCAM_URL = "https://blocklistproject.github.io/Lists/scam.txt"
+BLOCKLIST_PHISHING_URL = "https://blocklistproject.github.io/Lists/phishing.txt"
+SHADOWWHISPERER_SCAM_URL = "https://raw.githubusercontent.com/ShadowWhisperer/BlockLists/master/RAW/Scam"
 # Shared-platform suffixes: exclude the bare suffix host only (it would
 # false-positive everything); specific listed subdomains are kept.
 SHARED_PLATFORM_HOSTS = {
@@ -39,6 +42,9 @@ SHARED_PLATFORM_HOSTS = {
     "r2.dev", "workers.dev", "pages.dev", "netlify.app", "vercel.app",
     "herokuapp.com", "firebaseapp.com", "web.app", "azurewebsites.net",
     "s3.amazonaws.com", "googleusercontent.com",
+    # URL shorteners: bare host would flag every shortened link
+    "bit.ly", "tinyurl.com", "t.co", "goo.gl", "rb.gy", "cutt.ly",
+    "shorturl.at", "is.gd", "v.gd", "ow.ly",
 }
 PHISHING_HOST_CAP = 150_000
 # Never list official domains as phishing hosts
@@ -280,6 +286,10 @@ def _fetch_hosts(url: str, is_url_list: bool) -> set:
         line = line.strip().lower()
         if not line or line.startswith("#"):
             continue
+        if not is_url_list:
+            # hosts format "0.0.0.0 domain" -> take last token
+            parts = line.split()
+            line = parts[-1] if parts else ""
         host = (urlparse(line).hostname or "") if is_url_list else line.split("/")[0].split(":")[0]
         host = host.strip(".")
         if not host or "." not in host or " " in host:
@@ -293,21 +303,27 @@ def _fetch_hosts(url: str, is_url_list: bool) -> set:
 
 
 def write_phishing_hosts() -> None:
-    """Best-effort merge of three free phishing host feeds.
+    """Best-effort merge of free phishing/scam host feeds.
 
-    OpenPhish (URLs), CERT Polska warning list (domains) and
+    OpenPhish (URLs), CERT Polska warning list, Block List Project
+    scam + phishing (hosts format), ShadowWhisperer scam list and
     Phishing.Database ACTIVE domains. Each source is fetched
     independently; one failing keeps the others. Merged list is
-    capped (OpenPhish + CERT.pl first, then Phishing.Database
-    hosts most relevant to HK users) so the app download stays
-    small. The app matches hosts offline; no message URLs are
-    ever uploaded. On total failure / too few hosts, keep old file.
+    capped: scam-focused sources (OpenPhish, Block List Project
+    scam, ShadowWhisperer) and CERT.pl first, then Block List
+    Project phishing + Phishing.Database hosts most relevant to
+    HK users, so the app download stays small. The app matches
+    hosts offline; no message URLs are ever uploaded. On total
+    failure / too few hosts, keep old file.
     """
     import hashlib
     per_source = {}
     for name, url, is_url in [
         ("OpenPhish", OPENPHISH_URL, True),
         ("CERT Polska", CERT_PL_URL, False),
+        ("BlockListProject scam", BLOCKLIST_SCAM_URL, False),
+        ("BlockListProject phishing", BLOCKLIST_PHISHING_URL, False),
+        ("ShadowWhisperer scam", SHADOWWHISPERER_SCAM_URL, False),
         ("Phishing.Database", PHISHING_DB_URL, False),
     ]:
         try:
@@ -316,8 +332,11 @@ def write_phishing_hosts() -> None:
         except Exception as e:
             per_source[name] = set()
             print(f"phishing_hosts: {name} fetch failed: {e}")
-    priority = per_source["OpenPhish"] | per_source["CERT Polska"]
-    rest = per_source["Phishing.Database"] - priority
+    priority = (per_source["OpenPhish"] | per_source["CERT Polska"]
+                | per_source["BlockListProject scam"]
+                | per_source["ShadowWhisperer scam"])
+    rest = (per_source["BlockListProject phishing"]
+            | per_source["Phishing.Database"]) - priority
     if len(priority) + len(rest) < 50:
         print("phishing_hosts: too few hosts total, keeping existing")
         return
@@ -337,11 +356,11 @@ def write_phishing_hosts() -> None:
         others = sorted((h for h in rest if not relevant_re.search(h)),
                         key=lambda h: hashlib.sha256(h.encode()).hexdigest())
         rest = set((relevant + others)[:room])
-        print(f"phishing_hosts: capped Phishing.Database fill to {len(rest)}")
+        print(f"phishing_hosts: capped fill to {len(rest)}")
     hosts = priority | rest
     PHISHING_PATH.write_text(json.dumps(
         {"updated_at": str(date.today()),
-         "source": "OpenPhish community feed + CERT Polska warning list + Phishing.Database (ACTIVE)",
+         "source": "OpenPhish + CERT Polska + Block List Project (scam/phishing) + ShadowWhisperer scam + Phishing.Database (ACTIVE)",
          "hosts": sorted(hosts)}, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8")
     print(f"phishing_hosts.json: {len(hosts)} phishing hosts")
