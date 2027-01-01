@@ -166,7 +166,16 @@
     ".vip",
     ".cc",
     ".tk",
-    ".gq"
+    ".gq",
+    "t.co",
+    "is.gd",
+    "rb.gy",
+    "tinyurl.com",
+    "shorturl",
+    ".click",
+    ".live",
+    ".icu",
+    ".buzz"
   ],
   "high_score_threshold": 3,
   "medium_score_threshold": 1
