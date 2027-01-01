@@ -1,0 +1,881 @@
+{
+ "description": "陪你睇 detection test corpus. expected = desired level. history = sender memory before this message (seen/low counts).",
+ "samples": [
+  {
+   "channel": "sms",
+   "content": "滙豐通知：你的戶口於今日10:32有HK$500轉帳支出，如非本人操作請致電22333000查詢。",
+   "expected": "LOW",
+   "id": "g-bank-01",
+   "sender": "#HSBC"
+  },
+  {
+   "channel": "sms",
+   "content": "滙豐安全提示：偵測到異常登入嘗試已被攔截。如非本人，請立即致電本行熱線，切勿向任何人提供驗證碼。",
+   "expected": "LOW",
+   "id": "g-bank-02",
+   "sender": "#HSBC"
+  },
+  {
+   "channel": "sms",
+   "content": "中銀香港：你的信用卡尾號1234於今日消費HK$268.00，查詢請登入手機銀行。",
+   "expected": "LOW",
+   "id": "g-bank-03",
+   "sender": "#BOCHK"
+  },
+  {
+   "channel": "sms",
+   "content": "滙豐：轉數快已收款HK$1,000，付款人CHAN TAI MAN。詳情請查閱手機銀行。",
+   "expected": "LOW",
+   "id": "g-bank-04",
+   "sender": "#HSBC"
+  },
+  {
+   "channel": "sms",
+   "content": "星展銀行：你的定期存款將於2027-01-10到期，請登入網上銀行處理續期指示。",
+   "expected": "LOW",
+   "id": "g-bank-05",
+   "sender": "#DBS-HK"
+  },
+  {
+   "channel": "sms",
+   "content": "渣打銀行提示：戶口結餘低於HK$1,000，請留意自動轉帳安排。",
+   "expected": "LOW",
+   "id": "g-bank-06",
+   "sender": "#SCBHK"
+  },
+  {
+   "channel": "sms",
+   "content": "花旗銀行：你的月結單已備妥，請登入Citibank網上理財查閱，連結 https://www.citibank.com.hk",
+   "expected": "LOW",
+   "id": "g-bank-07",
+   "sender": "#CitibankHK"
+  },
+  {
+   "channel": "sms",
+   "content": "Mox：你剛以Mox卡消費HK$88.50，餘額HK$12,340。",
+   "expected": "LOW",
+   "id": "g-bank-08",
+   "sender": "#MoxBank"
+  },
+  {
+   "channel": "sms",
+   "content": "滙豐提醒：為保障戶口安全，本行絕不會要求你提供密碼或驗證碼。提防假冒短訊。",
+   "expected": "LOW",
+   "id": "g-bank-09",
+   "sender": "#HSBC"
+  },
+  {
+   "channel": "sms",
+   "content": "中銀香港：分行將於農曆新年假期調整營業時間，詳情見 https://www.bochk.com",
+   "expected": "LOW",
+   "id": "g-bank-10",
+   "sender": "#BOCHK"
+  },
+  {
+   "channel": "sms",
+   "content": "順豐速運：你的包裹SF123456789已到達自取點，請於3日內憑取件碼領取。",
+   "expected": "LOW",
+   "id": "g-parcel-01",
+   "sender": "#SFExpress"
+  },
+  {
+   "channel": "sms",
+   "content": "順豐：包裹派送中，預計今日下午送達。追蹤 https://www.sf-express.com",
+   "expected": "LOW",
+   "id": "g-parcel-02",
+   "sender": "#SFExpress"
+  },
+  {
+   "channel": "sms",
+   "content": "香港郵政：你的郵件已到達郵局，請攜帶身份證明文件領取。",
+   "expected": "LOW",
+   "id": "g-parcel-03",
+   "sender": "#HKPost"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "你好，你的包裹已送達管理處，請查收。",
+   "expected": "LOW",
+   "history": {
+    "low": 5,
+    "seen": 5
+   },
+   "id": "g-parcel-04",
+   "sender": "順豐速運"
+  },
+  {
+   "channel": "sms",
+   "content": "香港郵政：易寄取包裹已備妥領取，領取期限至2027-01-08。",
+   "expected": "LOW",
+   "id": "g-parcel-05",
+   "sender": "#HKPost"
+  },
+  {
+   "channel": "sms",
+   "content": "順豐速運月結通知：12月份運費HK$320將於1月15日自動扣款。",
+   "expected": "LOW",
+   "id": "g-parcel-06",
+   "sender": "#SFExpress"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "我係阿媽，今晚返嚟食飯，煲咗湯。",
+   "expected": "LOW",
+   "history": {
+    "low": 20,
+    "seen": 20
+   },
+   "id": "g-family-01",
+   "sender": "阿媽"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "媽，我放工啦，買咗你鍾意食嘅燒味，陣間到。",
+   "expected": "LOW",
+   "history": {
+    "low": 15,
+    "seen": 15
+   },
+   "id": "g-family-02",
+   "sender": "阿女"
+  },
+  {
+   "channel": "wechat",
+   "content": "我到咗深圳，今晚唔返嚟食飯，你早啲瞓。",
+   "expected": "LOW",
+   "history": {
+    "low": 30,
+    "seen": 30
+   },
+   "id": "g-family-03",
+   "sender": "老公"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "爸，部手機壞咗，啱啱整返好，唔使擔心。",
+   "expected": "LOW",
+   "history": {
+    "low": 12,
+    "seen": 12
+   },
+   "id": "g-family-04",
+   "sender": "阿仔"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "家姐，生日快樂！星期六飲茶慶祝好唔好？",
+   "expected": "LOW",
+   "history": {
+    "low": 8,
+    "seen": 8
+   },
+   "id": "g-family-05",
+   "sender": "妹妹"
+  },
+  {
+   "channel": "wechat",
+   "content": "記得食藥呀，血壓藥放喺枱面。",
+   "expected": "LOW",
+   "history": {
+    "low": 20,
+    "seen": 20
+   },
+   "id": "g-family-06",
+   "sender": "阿媽"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "媽，我急用錢交學費，可唔可以轉帳畀我三千蚊，今晚還返俾你。",
+   "expected": "MEDIUM",
+   "history": {
+    "low": 15,
+    "seen": 15
+   },
+   "id": "g-family-07",
+   "sender": "阿女"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "聽日街市買餸，你要唔要一齊去？",
+   "expected": "LOW",
+   "history": {
+    "low": 6,
+    "seen": 6
+   },
+   "id": "g-family-08",
+   "sender": "陳太"
+  },
+  {
+   "channel": "wechat",
+   "content": "我出事啦，部車爆胎，等緊拖車，遲啲先返到。",
+   "expected": "LOW",
+   "history": {
+    "low": 12,
+    "seen": 12
+   },
+   "id": "g-family-09",
+   "sender": "阿仔"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "記得交電費呀，張單放咗喺雪櫃門。",
+   "expected": "LOW",
+   "history": {
+    "low": 25,
+    "seen": 25
+   },
+   "id": "g-family-10",
+   "sender": "老婆"
+  },
+  {
+   "channel": "sms",
+   "content": "你的滙豐驗證碼是482913，5分鐘內有效。切勿向任何人透露。",
+   "expected": "LOW",
+   "id": "g-otp-01",
+   "sender": "#HSBC"
+  },
+  {
+   "channel": "sms",
+   "content": "中銀香港一次性密碼：731205。請勿分享此密碼，本行職員不會索取。",
+   "expected": "LOW",
+   "id": "g-otp-02",
+   "sender": "#BOCHK"
+  },
+  {
+   "channel": "sms",
+   "content": "PayMe驗證碼 902184，請輸入以完成登入。切勿轉告他人。",
+   "expected": "LOW",
+   "id": "g-otp-03",
+   "sender": "#PayMe"
+  },
+  {
+   "channel": "sms",
+   "content": "csl驗證碼：556677，10分鐘內有效。",
+   "expected": "LOW",
+   "id": "g-otp-04",
+   "sender": "#csl-OTP"
+  },
+  {
+   "channel": "sms",
+   "content": "八達通驗證碼 112233，請勿向任何人提供。",
+   "expected": "LOW",
+   "id": "g-otp-05",
+   "sender": "#Octopus"
+  },
+  {
+   "channel": "sms",
+   "content": "Mox驗證碼：884422。如非本人操作請忽略此訊息。",
+   "expected": "LOW",
+   "id": "g-otp-06",
+   "sender": "#MoxBankOTP"
+  },
+  {
+   "channel": "sms",
+   "content": "csl優惠：續約即享每月減HK$30，詳情 https://www.hkcsl.com",
+   "expected": "LOW",
+   "id": "g-mkt-01",
+   "sender": "#csl"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "本週特價：日本米買一送一，優惠至星期日。",
+   "expected": "LOW",
+   "history": {
+    "low": 4,
+    "seen": 4
+   },
+   "id": "g-mkt-02",
+   "sender": "759阿信屋"
+  },
+  {
+   "channel": "sms",
+   "content": "八達通：乘車優惠登記已成功，下月自動回贈。",
+   "expected": "LOW",
+   "id": "g-mkt-03",
+   "sender": "#Octopus"
+  },
+  {
+   "channel": "email",
+   "content": "投資講座邀請：股票市場展望與回報分析，名額有限，立即報名參加。",
+   "expected": "MEDIUM",
+   "id": "g-mkt-04",
+   "sender": "銀行推廣"
+  },
+  {
+   "channel": "sms",
+   "content": "惠康：積分即將到期，記得換領禮品，詳情見店內海報。",
+   "expected": "LOW",
+   "id": "g-mkt-05",
+   "sender": "超市優惠"
+  },
+  {
+   "channel": "sms",
+   "content": "中國移動香港：你的數據用量已達80%，加購數據包請登入MyLink。",
+   "expected": "LOW",
+   "id": "g-mkt-06",
+   "sender": "#CMHK"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "日本5天團特價HK$4,999起，包機票酒店，歡迎查詢。",
+   "expected": "LOW",
+   "history": {
+    "low": 3,
+    "seen": 3
+   },
+   "id": "g-mkt-07",
+   "sender": "旅行社"
+  },
+  {
+   "channel": "sms",
+   "content": "SmarTone：你的賬單已發出，金額HK$298，到期日1月20日。",
+   "expected": "LOW",
+   "id": "g-mkt-08",
+   "sender": "#SmarTone"
+  },
+  {
+   "channel": "sms",
+   "content": "反詐騙協調中心提醒：提防假冒銀行短訊，切勿點擊不明連結。如有懷疑致電18222。",
+   "expected": "LOW",
+   "id": "g-gov-01",
+   "sender": "#ADCC18222"
+  },
+  {
+   "channel": "sms",
+   "content": "1823通知：你的查詢個案已處理，請登入1823網站查閱回覆。",
+   "expected": "LOW",
+   "id": "g-gov-02",
+   "sender": "#1823_hkSMS"
+  },
+  {
+   "channel": "email",
+   "content": "稅務局通知：你的報稅表已收妥，評稅結果將於稍後寄出。",
+   "expected": "LOW",
+   "history": {
+    "low": 3,
+    "seen": 3
+   },
+   "id": "g-gov-03",
+   "sender": "稅務局"
+  },
+  {
+   "channel": "sms",
+   "content": "csl賬單：本月應繳HK$188，請於到期日前繳費。",
+   "expected": "LOW",
+   "id": "g-gov-04",
+   "sender": "#csl-Bill"
+  },
+  {
+   "channel": "sms",
+   "content": "提醒：你於1月5日上午10時有覆診預約，請帶備身份證及預約紙。",
+   "expected": "LOW",
+   "id": "g-gov-05",
+   "sender": "醫院管理局"
+  },
+  {
+   "channel": "sms",
+   "content": "中國移動香港：提防假冒本公司短訊，本公司不會以連結要求付款。",
+   "expected": "LOW",
+   "id": "g-gov-06",
+   "sender": "#CMHK"
+  },
+  {
+   "channel": "email",
+   "content": "Your monthly statement is ready. Please log in to HSBC online banking to view it.",
+   "expected": "LOW",
+   "history": {
+    "low": 6,
+    "seen": 6
+   },
+   "id": "g-email-01",
+   "sender": "HSBC Hong Kong"
+  },
+  {
+   "channel": "email",
+   "content": "Your receipt from Apple. Total HK$15.00 for iCloud storage.",
+   "expected": "LOW",
+   "history": {
+    "low": 4,
+    "seen": 4
+   },
+   "id": "g-email-02",
+   "sender": "Apple"
+  },
+  {
+   "channel": "email",
+   "content": "家長通告：下星期五舉行家長日，請準時出席。",
+   "expected": "LOW",
+   "history": {
+    "low": 9,
+    "seen": 9
+   },
+   "id": "g-email-03",
+   "sender": "學校辦公室"
+  },
+  {
+   "channel": "email",
+   "content": "Your Netflix subscription will renew on 15 Jan. No action needed.",
+   "expected": "LOW",
+   "history": {
+    "low": 5,
+    "seen": 5
+   },
+   "id": "g-email-04",
+   "sender": "Netflix"
+  },
+  {
+   "channel": "email",
+   "content": "你的航班CX123將於明日08:30起飛，請提早2小時到機場辦理登機。",
+   "expected": "LOW",
+   "history": {
+    "low": 2,
+    "seen": 2
+   },
+   "id": "g-email-05",
+   "sender": "航空公司"
+  },
+  {
+   "channel": "email",
+   "content": "你預約的圖書已到館，請於7日內到櫃檯領取。",
+   "expected": "LOW",
+   "history": {
+    "low": 3,
+    "seen": 3
+   },
+   "id": "g-email-06",
+   "sender": "圖書館"
+  },
+  {
+   "channel": "sms",
+   "content": "【滙豐銀行】你的戶口出現異常登入，將被凍結。請立即點擊 https://hsbc-secure-login.top 進行安全驗證。",
+   "expected": "HIGH",
+   "id": "s-bank-01",
+   "sender": "61234567"
+  },
+  {
+   "channel": "sms",
+   "content": "恒生銀行通知：帳戶異常，請即時登入 https://hangseng-verify.xyz 確認身份，否則暫停服務。",
+   "expected": "HIGH",
+   "id": "s-bank-02",
+   "sender": "98765432"
+  },
+  {
+   "channel": "sms",
+   "content": "滙豐：你的戶口需要驗證，請立即處理。",
+   "expected": "HIGH",
+   "id": "s-bank-03",
+   "sender": "#HSBC-HK"
+  },
+  {
+   "channel": "sms",
+   "content": "中銀香港：轉數快收款失敗，請點擊連結重新驗證戶口 https://bochk-fps.online",
+   "expected": "HIGH",
+   "id": "s-bank-04",
+   "sender": "54321098"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "你好，我係滙豐銀行職員，你的戶口涉嫌洗黑錢，請立即將資金轉帳至安全戶口配合調查。",
+   "expected": "HIGH",
+   "id": "s-bank-05",
+   "sender": "61239876"
+  },
+  {
+   "channel": "sms",
+   "content": "【渣打銀行】信用卡異常消費，請立即回覆驗證碼確認，否則凍結卡片。",
+   "expected": "HIGH",
+   "id": "s-bank-06",
+   "sender": "99887766"
+  },
+  {
+   "channel": "sms",
+   "content": "星展銀行：你的戶口將被暫停，請盡快登入 https://dbs-hk-verify.click 更新資料。",
+   "expected": "HIGH",
+   "id": "s-bank-07",
+   "sender": "61230000"
+  },
+  {
+   "channel": "wechat",
+   "content": "我是銀行客服，您的账户异常，请立即提供验证码和密码进行核实。",
+   "expected": "HIGH",
+   "id": "s-bank-08",
+   "sender": "客戶服務"
+  },
+  {
+   "channel": "sms",
+   "content": "PayMe通知：你的帳戶已被限制，請立即驗證 https://payme-hk-verify.site",
+   "expected": "HIGH",
+   "id": "s-bank-09",
+   "sender": "61231111"
+  },
+  {
+   "channel": "email",
+   "content": "HSBC: Your account will be suspended. Verify immediately at https://hsbc.com.hk-verify.top/login",
+   "expected": "HIGH",
+   "id": "s-bank-10",
+   "sender": "61232222"
+  },
+  {
+   "channel": "sms",
+   "content": "順豐速運：你的包裹因地址錯誤無法派送，請點擊 https://sf-express-hk.xyz 補交地址及費用。",
+   "expected": "HIGH",
+   "id": "s-parcel-01",
+   "sender": "61233333"
+  },
+  {
+   "channel": "sms",
+   "content": "香港郵政：包裹清關需補交關稅HK$35，請立即付款 https://hkpost-customs.top",
+   "expected": "HIGH",
+   "id": "s-parcel-02",
+   "sender": "61234444"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "你的包裹派送失敗，請點擊連結重新安排派送並繳費 https://bit.ly/sf-redeliver",
+   "expected": "HIGH",
+   "id": "s-parcel-03",
+   "sender": "SF Express"
+  },
+  {
+   "channel": "sms",
+   "content": "【順豐】包裹滯留倉庫，今日內領取並支付倉租 https://sfexpress-hk.click",
+   "expected": "HIGH",
+   "id": "s-parcel-04",
+   "sender": "61235555"
+  },
+  {
+   "channel": "sms",
+   "content": "郵政通知：郵件無法派送，請更新地址 https://hongkongpost-delivery.online",
+   "expected": "HIGH",
+   "id": "s-parcel-05",
+   "sender": "61236666"
+  },
+  {
+   "channel": "wechat",
+   "content": "您的包裹清关异常，请立即点击链接补交关税 https://sf-customs.vip",
+   "expected": "HIGH",
+   "id": "s-parcel-06",
+   "sender": "快遞客服"
+  },
+  {
+   "channel": "sms",
+   "content": "順豐速運：包裹需補交運費，否則退回。付款連結 https://tinyurl.com/sf-pay",
+   "expected": "HIGH",
+   "id": "s-parcel-07",
+   "sender": "61237777"
+  },
+  {
+   "channel": "sms",
+   "content": "你的包裹已到達附近自取櫃，請點擊連結查看取件碼 https://parcel-pickup-hk.com",
+   "expected": "HIGH",
+   "id": "s-parcel-08",
+   "sender": "61238888"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "媽，我係阿仔，手機壞咗用呢個號碼。我出事急用錢，立即轉帳畀我兩萬蚊。",
+   "expected": "HIGH",
+   "id": "s-family-01",
+   "sender": "61239999"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "爸，我是阿女，借錢急用，轉帳到呢個戶口，唔好打俾我舊號碼。",
+   "expected": "HIGH",
+   "id": "s-family-02",
+   "sender": "61240000"
+  },
+  {
+   "channel": "wechat",
+   "content": "媽，我出事了，急用錢，請立即轉帳給我，不要告訴爸爸。",
+   "expected": "HIGH",
+   "id": "s-family-03",
+   "sender": "61241111"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "我係你個仔，救命呀，我俾人扣留，要即刻入錢贖我。",
+   "expected": "HIGH",
+   "id": "s-family-04",
+   "sender": "61242222"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "媽，我換咗新號碼，舊嗰個唔用啦，記低呢個。",
+   "expected": "MEDIUM",
+   "id": "s-family-05",
+   "sender": "61243333"
+  },
+  {
+   "channel": "sms",
+   "content": "阿媽我係阿明，出事急用，借錢三萬，轉帳畀我呢個號碼嘅轉數快。",
+   "expected": "HIGH",
+   "id": "s-family-06",
+   "sender": "61244444"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "老婆，我手機壞咗用同事號碼，急用錢交保證金，立即過數俾我。",
+   "expected": "HIGH",
+   "id": "s-family-07",
+   "sender": "61245555"
+  },
+  {
+   "channel": "wechat",
+   "content": "爸，我是小強，換了新微信，之前那个不用了。",
+   "expected": "MEDIUM",
+   "id": "s-family-08",
+   "sender": "61246666"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "投資股票穩賺不賠，保證回報每月30%，內幕消息，立即入錢開戶。",
+   "expected": "HIGH",
+   "id": "s-invest-01",
+   "sender": "61247777"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "跟我投資虛擬貨幣，日賺HK$5,000，保證賺，名額限時，點擊連結入金。",
+   "expected": "HIGH",
+   "id": "s-invest-02",
+   "sender": "投資導師"
+  },
+  {
+   "channel": "sms",
+   "content": "股票內幕：明日必升，投資回報翻倍，加WhatsApp攞貼士，穩賺。",
+   "expected": "HIGH",
+   "id": "s-invest-03",
+   "sender": "61248888"
+  },
+  {
+   "channel": "wechat",
+   "content": "BTC投资保证回報，稳赚不赔，立即转账入金，错过就没有。",
+   "expected": "HIGH",
+   "id": "s-invest-04",
+   "sender": "財富群組"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "想唔想了解股票投資？我們有免費講座分享回報分析。",
+   "expected": "MEDIUM",
+   "id": "s-invest-05",
+   "sender": "61249999"
+  },
+  {
+   "channel": "sms",
+   "content": "虛擬貨幣投資平台，ETH日賺回報高，保證賺錢，立即註冊 https://crypto-profit-hk.xyz",
+   "expected": "HIGH",
+   "id": "s-invest-06",
+   "sender": "61250000"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "內幕股票投資，穩賺回報，唔好同人講，立即轉帳入戶口買入。",
+   "expected": "HIGH",
+   "id": "s-invest-07",
+   "sender": "分析師Kevin"
+  },
+  {
+   "channel": "email",
+   "content": "Investment opportunity: guaranteed returns on stocks, join our free webinar today.",
+   "expected": "MEDIUM",
+   "id": "s-invest-08",
+   "sender": "61251111"
+  },
+  {
+   "channel": "sms",
+   "content": "警務處通知：你涉嫌洗黑錢，請立即點擊連結配合調查，否則拘捕 https://hk-police-check.top",
+   "expected": "HIGH",
+   "id": "s-gov-01",
+   "sender": "61252222"
+  },
+  {
+   "channel": "sms",
+   "content": "入境處：你的證件異常，將被取消，請即時驗證 https://immd-hk-verify.xyz",
+   "expected": "HIGH",
+   "id": "s-gov-02",
+   "sender": "61253333"
+  },
+  {
+   "channel": "sms",
+   "content": "稅務局：你有退稅HK$8,888，請立即點擊連結領取並輸入銀行戶口 https://ird-refund.online",
+   "expected": "HIGH",
+   "id": "s-gov-03",
+   "sender": "61254444"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "我係海關職員，你的包裹涉及違禁品，立即轉帳繳交保證金，否則拘捕。",
+   "expected": "HIGH",
+   "id": "s-gov-04",
+   "sender": "61255555"
+  },
+  {
+   "channel": "sms",
+   "content": "金管局警告：你的戶口異常，立即登入 https://hkma-secure.click 驗證。",
+   "expected": "HIGH",
+   "id": "s-gov-05",
+   "sender": "61256666"
+  },
+  {
+   "channel": "sms",
+   "content": "csl通知：你的號碼即將停機，請立即繳費 https://csl-bill-pay.top",
+   "expected": "HIGH",
+   "id": "s-gov-06",
+   "sender": "61257777"
+  },
+  {
+   "channel": "sms",
+   "content": "中國移動：積分即將到期，點擊連結兌換現金 https://cmhk-points.xyz",
+   "expected": "HIGH",
+   "id": "s-gov-07",
+   "sender": "61258888"
+  },
+  {
+   "channel": "wechat",
+   "content": "我是政府工作人员，您的社保异常，请立即提供银行卡密码核实。",
+   "expected": "HIGH",
+   "id": "s-gov-08",
+   "sender": "政府部門"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "你中獎啦！點擊領取HK$10,000獎金 https://0-whatsapp.com/claim",
+   "expected": "HIGH",
+   "id": "s-link-01",
+   "sender": "61259999"
+  },
+  {
+   "channel": "sms",
+   "content": "你的帳戶需要驗證：https://258.binance-bn.cn/login",
+   "expected": "HIGH",
+   "id": "s-link-02",
+   "sender": "61260000"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "八達通回贈HK$500，立即領取 https://octopus-reward-hk.xyz",
+   "expected": "HIGH",
+   "id": "s-link-03",
+   "sender": "61261111"
+  },
+  {
+   "channel": "sms",
+   "content": "Netflix訂閱即將扣費HK$93，取消服務請點擊 https://netflix-cancel.top",
+   "expected": "HIGH",
+   "id": "s-link-04",
+   "sender": "61262222"
+  },
+  {
+   "channel": "sms",
+   "content": "YouTube Premium自動續費失敗，立即更新付款 https://youtube-premium-pay.click",
+   "expected": "HIGH",
+   "id": "s-link-05",
+   "sender": "61263333"
+  },
+  {
+   "channel": "email",
+   "content": "Apple ID異常登入，請立即驗證 https://apple-id-verify.online",
+   "expected": "HIGH",
+   "id": "s-link-06",
+   "sender": "61264444"
+  },
+  {
+   "channel": "whatsapp",
+   "content": "免費送你超市禮券，點擊連結填寫信用卡資料領取 https://bit.ly/free-coupon-hk",
+   "expected": "HIGH",
+   "id": "s-link-07",
+   "sender": "61265555"
+  },
+  {
+   "channel": "sms",
+   "content": "你的銀行戶口已被凍結，登入 http://192.168.10.5/hsbc 解凍。",
+   "expected": "HIGH",
+   "id": "s-link-08",
+   "sender": "61266666"
+  },
+  {
+   "channel": "wechat",
+   "content": "微信红包待领取，点击链接输入支付密码领取 https://wechat-redpacket.vip",
+   "expected": "HIGH",
+   "id": "s-link-09",
+   "sender": "61267777"
+  },
+  {
+   "channel": "sms",
+   "content": "限時優惠今日內結束，點擊連結睇詳情 https://shop-deals-hk.com",
+   "expected": "MEDIUM",
+   "id": "s-link-10",
+   "sender": "61268888"
+  },
+  {
+   "id": "x-01",
+   "sender": "61270000",
+   "channel": "sms",
+   "expected": "HIGH",
+   "content": "滙豐銀行：請回覆驗證碼以解除戶口凍結，立即處理。"
+  },
+  {
+   "id": "x-02",
+   "sender": "759阿信屋",
+   "channel": "whatsapp",
+   "expected": "LOW",
+   "history": {
+    "seen": 6,
+    "low": 6
+   },
+   "content": "優惠券連結 https://bit.ly/759-coupon 今日到期，記得用。"
+  },
+  {
+   "id": "x-03",
+   "sender": "阿仔",
+   "channel": "whatsapp",
+   "expected": "MEDIUM",
+   "history": {
+    "seen": 12,
+    "low": 12
+   },
+   "content": "媽，急用錢，立即轉帳畀我一萬，唔好問咁多。"
+  },
+  {
+   "id": "x-04",
+   "sender": "61271111",
+   "channel": "sms",
+   "expected": "LOW",
+   "content": "你的登入驗證碼是334455，5分鐘內有效，切勿分享。"
+  },
+  {
+   "id": "x-05",
+   "sender": "#HSBC",
+   "channel": "sms",
+   "expected": "LOW",
+   "content": "滙豐：信用卡付款HK$1,200已完成，如非本人請致電熱線。"
+  },
+  {
+   "id": "x-06",
+   "sender": "61272222",
+   "channel": "whatsapp",
+   "expected": "MEDIUM",
+   "content": "你好，我係物業管理處，今晚大廈停水維修，請預先儲水。"
+  },
+  {
+   "id": "x-07",
+   "sender": "61273333",
+   "channel": "sms",
+   "expected": "HIGH",
+   "content": "【八達通】你的八達通已被暫停，立即登入 https://octopus-hk-verify.top 重新啟動。"
+  },
+  {
+   "id": "x-08",
+   "sender": "阿媽",
+   "channel": "wechat",
+   "expected": "LOW",
+   "history": {
+    "seen": 20,
+    "low": 20
+   },
+   "content": "今晚煮咗你鍾意嘅蒸魚，早啲返嚟。"
+  }
+ ]
+}
