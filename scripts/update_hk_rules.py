@@ -173,7 +173,7 @@ def write_scam_alerts() -> None:
             dd, mm, yyyy = d.split("/")
             return f"{yyyy}-{mm}-{dd}"
         return d
-    # Preserve existing ja/ko translations (HKMA API has no ja/ko)
+    # Preserve existing zh-TW wording (HKMA API has no zh-TW)
     prev_by_id, prev_by_title = {}, {}
     if ALERTS_PATH.exists():
         try:
@@ -207,14 +207,11 @@ def write_scam_alerts() -> None:
             "summary_en": f"HKMA scam alert issued {r.get('date','')}. Details: {r.get('link','')}",
             "tips_zh": "唔好撳可疑連結，唔好俾驗證碼。有懷疑打 18222 或問屋企人。",
             "tips_en": "Do not tap suspicious links or share verification codes. Call 18222 or ask family.",
-            # ja/ko: preserved translation if same card, else English title
-            # fallback + localized template summary/tips
-            "title_ja": prev.get("title_ja") or en_title,
-            "title_ko": prev.get("title_ko") or en_title,
-            "summary_ja": prev.get("summary_ja") or f"香港金融管理局（HKMA）が{r.get('date','')}に詐欺注意情報を発表しました。詳しくは：{r.get('link','')}",
-            "summary_ko": prev.get("summary_ko") or f"홍콩금융관리국(HKMA)이 {r.get('date','')}에 사기 경보를 발표했습니다. 자세한 내용: {r.get('link','')}",
-            "tips_ja": prev.get("tips_ja") or "怪しいリンクをタップしたり、認証コードを教えたりしないでください。不安なときは18222に電話するか、家族に聞いてください。",
-            "tips_ko": prev.get("tips_ko") or "의심스러운 링크를 누르거나 인증 코드를 알려주지 마세요. 의심되면 18222로 전화하거나 가족에게 물어보세요.",
+            # zh-TW: preserved wording if same card, else zh title
+            # fallback + Taiwan template summary/tips (165 hotline)
+            "title_tw": prev.get("title_tw") or title,
+            "summary_tw": prev.get("summary_tw") or f"香港金融管理局（金管局）{r.get('date','')} 發出詐騙通知。詳情：{r.get('link','')}",
+            "tips_tw": prev.get("tips_tw") or "不要點可疑連結，不要給驗證碼。有懷疑打 165 反詐騙諮詢專線，或問家人。",
         })
         if len(alerts) >= 5:
             break
