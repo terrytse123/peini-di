@@ -1,40 +1,45 @@
-# 陪你睇 (Peini Di)
+# 陪你睇 / 陪你看 / Side By Side
 
-自動檢查 SMS、WhatsApp 同 Gmail 嘅可疑訊息，長輩零操作，屋企人設定一次就全家受惠。
+免費 Android 防騙 app，幫長者免被欺騙。屋企人設定一次，app 自動檢查 SMS、WhatsApp、微信同電郵通知內容，長者乜都唔使做。
 
-Android 防騙 App MVP — 本地規則優先，支援白名單、自訂規則、WhatsApp/致電問屋企人。
+Free anti-scam app for elderly users in Hong Kong and Taiwan. Family sets it up once; the app automatically checks SMS, WhatsApp, WeChat and email notifications on-device and warns in large text with voice.
 
-## 功能
+## 功能 Features
 
-- 通知監聽自動檢查（SMS / WhatsApp / Gmail）
-- 全屏警告 + 粵語 TTS
-- 守護中常駐通知
-- WhatsApp / 致電緊急聯絡人
-- 白名單（信任聯絡人唔彈警告）
-- 自訂本地規則
-- 最新騙案警示
-- 屋企人設定流程
+- 自動檢查通知內容：SMS / WhatsApp / 微信 WeChat / Gmail / Outlook / QQ Mail
+- 三級警示：低風險細橫額（唔使撳任何掣）、中風險彈出卡、高風險全屏警告＋語音＋震動
+- 一鍵打俾屋企人／WhatsApp 問屋企人；求助熱線香港 18222、台灣 165
+- 家人暗號、白名單、黑名單、自訂規則、30 日警示紀錄
+- 警示練習模式，教長者習慣警示畫面
+- 語言：繁體中文（香港）、繁體中文（台灣）、English
+- 全部喺手機本地分析，訊息內容唔上傳；冇帳戶、冇廣告
 
-## 技術梯
+## 數據 Data
 
-- Kotlin + Jetpack Compose
-- NotificationListenerService
-- DataStore Preferences
-- 最低 Android 8.0 (API 26)
+呢個 repo 係 app 嘅公開數據來源，每日約 11:00 HKT 自動同步：
 
-## 點樣跑
+- `rules/hk_rules.json` — 偵測規則
+- `rules/scam_alerts.json` — 騙案卡（金管局 HKMA 警示，繁中香港／台灣／英文）
+- `rules/sms_senders.json` — 通訊辦「#」登記發送人（988 個）
+- `rules/phishing_hosts.json` — 釣魚／詐騙域名名單（上限 150,000；來源 OpenPhish、Phishing.Database、CERT.pl、Block List Project、ShadowWhisperer）
+- `tests/` — 標籤測試集（126 條，含台灣樣本）同回歸測試 runner
 
-1. 用 Android Studio 打開本專案
-2. 連實體 Android 手機
-3. Run
-4. 完成屋企人設定，開啟「通知使用權限」
-5. 建議關閉電池優化（尤其 OnePlus 等機型）
+App 每日最多檢查一次更新，亦可喺設定頁手動更新；離線用上次下載或內置版本。
 
-## 注意
+## 重要限制 Important limitations
 
-- Google AI Studio / Gemini Developer API 喺香港官方未開放；而家用本地規則。若要雲端 AI 可考慮 Vertex AI。
-- 通知監聽係敏感權限，上架 Google Play 需準備私隱政策同用途說明。
+- 只檢查指定 app 嘅通知；WhatsApp／微信必須開啟訊息預覽（顯示內容），否則冇內容可分析
+- 唔保證捉晒所有詐騙；低風險只代表暫時未見明顯問題，唔等於安全
+- 唔係警方或銀行官方判定；懷疑受騙請打香港 18222／台灣 165 或報警
 
-## 免責
+## 私隱 Privacy
 
-本 app 提供風險提示，唔係警方或銀行嘅官方判定。懷疑受騙請打防騙易熱線 **18222** 或報警。
+訊息只喺手機本地分析，唔上傳、唔收集個人資料。私隱政策：https://peini-di-privacy.pages.dev/
+
+## 技術 Tech
+
+Kotlin + Jetpack Compose，NotificationListenerService，最低 Android 8.0 (API 26)，target API 36，package `com.peini.di`。
+
+## 聯絡 Contact
+
+support@meowpulse.com
