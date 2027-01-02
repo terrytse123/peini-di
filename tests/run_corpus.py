@@ -22,12 +22,12 @@ PHISHING = set(json.load(open(os.path.join(ASSETS, "phishing_hosts.json")))["hos
 
 INSTITUTION = ["滙豐","恒生","中銀","渣打","星展","花旗","東亞","銀行","轉數快","順豐","香港郵政",
     "金管局","警務處","入境處","海關","稅務","政府","數碼通","中國移動","八達通","hsbc",
-    "hang seng","bank","sf express","hkpost","octopus","payme","csl","pccw","gov"]
+    "hang seng","bank","sf express","hkpost","octopus","payme","csl","pccw","gov","健保署","國稅局","中華郵政","黑貓宅急便","蝦皮","165"]
 OFFICIAL = ["hsbc.com.hk","hsbc.com","hangseng.com","bochk.com","boc.cn","sc.com","dbs.com.hk",
     "dbs.com","citibank.com.hk","citi.com","payme.hsbc.com.hk","octopus.com.hk","sf-express.com",
     "hongkongpost.hk","gov.hk","hkma.gov.hk","hkicl.com.hk","fps.hkicl.com.hk","bea.com.hk",
     "bankcomm.com.hk","ccb.com","icbc.com.hk","ocbc.com.hk","za.group","mox.com","livi.com.hk",
-    "airstarbank.com","hkcsl.com"]
+    "airstarbank.com","hkcsl.com","gov.tw","post.gov.tw","nhi.gov.tw","165.npa.gov.tw","shopee.tw","t-cat.com.tw","line.me"]
 BRAND = ["hsbc","hangseng","hase","bochk","scbhk","dbs","citi","payme","octopus","sfexpress",
     "hkpost","hkma","govhk","fpshk","hkicl"]
 SHORTENERS = ["bit.ly","tinyurl.com","t.co","rebrand.ly","cutt.ly","is.gd","rb.gy","t.ly",
@@ -114,14 +114,17 @@ def analyze_baseline(s):
 MONEY_PHRASES = ["轉帳","過數","入錢","借錢","繳費","補交","保證金","入金","贖我",
     "提供驗證碼","提供密碼","回覆驗證碼","輸入密碼","支付密碼","信用卡資料",
     "银行卡密码","验证码和密码","輸入銀行戶口","提供银行卡","付款連結","更新付款","支付密码","输入密码","提供验证码",
-    "转账","汇款","保证金","guaranteed return","investment opportunity"]
+    "转账","汇款","保证金","guaranteed return","investment opportunity","匯款","解除分期","操作atm","atm操作","到atm","購買點數","遊戲點數","繳納保證金","轉入安全帳戶","安全帳戶"]
 CREDENTIAL_PHRASES = ["提供驗證碼","提供密碼","回覆驗證碼","輸入密碼","支付密碼",
     "信用卡資料","银行卡密码","验证码和密码","提供银行卡","支付密码","输入密码","提供验证码"]
-URGENCY_EXTRA = ["急用","即刻","馬上","立刻","唔好打俾","不要告诉","唔好同人講","不要告訴"]
+URGENCY_EXTRA = ["急用","即刻","馬上","立刻","唔好打俾","不要告诉","唔好同人講","不要告訴","不要掛斷","保持通話","立即處理","逾期將"]
 NEW_NUMBER = ["換咗新號碼","換了新號碼","換咗新微信","換了新微信","新號碼","新号码",
     "用呢個號碼","用这个号码","手機壞咗","手机坏了","舊嗰個唔用","旧的那个不用"]
 IMPERSONATION_EXTRA = ["銀行職員","银行客服","銀行客服","海關職員","政府工作人员","公安人員",
     "穩賺","保證賺","保证赚","稳赚","保證回報","保证回報","日賺","稳赚不赔","穩賺不賠"]
+TW_SCAM_KEYWORDS = ["健保署","健保卡","國稅局","退稅","中華郵政","黑貓宅急便","宅急便",
+    "蝦皮","line投資","line 投資","投資群組","165專員","165客服","解除分期付款","解除分期",
+    "分期付款設定錯誤","重複扣款","包裹無法配送","包裹異常","海關包裹","監管帳戶","偵查不公開"]
 NEGATIONS = ["切勿","唔好","不要","不會","絕不","勿","never","do not","don't","won't"]
 CAT_GROUP = {"bank_fps": ("impersonation", 2), "courier": ("impersonation", 2),
              "gov_telco": ("impersonation", 2), "subscription_scam": ("impersonation", 2),
@@ -171,6 +174,8 @@ def analyze_new(s):
     if has_urgent or any(k in text for k in URGENCY_EXTRA):
         add("urgency", 1, "迫切語氣")
     money = phrase_hit(text, MONEY_PHRASES)
+    if any(k in text for k in TW_SCAM_KEYWORDS) and (money or (lc["has_link"] and not lc["official"]) or has_urgent or any(k in text for k in URGENCY_EXTRA)):
+        add("impersonation", 2, "台灣常見詐騙話術")
     credential = phrase_hit(text, CREDENTIAL_PHRASES)
     if money:
         add("money", 2, "要求轉帳/付款/提供資料")
@@ -186,7 +191,7 @@ def analyze_new(s):
     if is_sms and st.startswith("#") and not registered:
         hard = True; add("sender", 2, "假「#」發送人")
     elif is_sms and not registered and st:
-        if any(k in text or k in sender_l for k in INSTITUTION):
+        if re.fullmatch(r"\+?\d[\d\s-]{6,}\d", st) and any(k in text or k in sender_l for k in INSTITUTION):
             add("sender", 2, "聲稱機構但普通號碼")
     numeric = bool(re.fullmatch(r"\+?\d[\d\s-]{6,}\d", st))
     if numeric and hist.get("seen", 0) == 0 and ("money" in groups or "link" in groups):
